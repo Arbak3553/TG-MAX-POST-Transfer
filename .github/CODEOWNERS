@@ -1,0 +1,7 @@
+# All changes require review
+* @Arbak3553
+
+# Critical files
+src/config.ts @Arbak3553
+src/db/schema.sql @Arbak3553
+src/payment/ @Arbak3553

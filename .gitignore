@@ -1,0 +1,39 @@
+# Dependencies
+node_modules/
+
+# Build
+dist/
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Logs
+*.log
+logs/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Test
+coverage/
+
+# Temp
+tmp/
+*.tmp
+
+# TDLib sessions (if TDLib approach is used)
+_td_database/
+_td_files/
+
+# Worktrees
+.worktrees/

@@ -1,0 +1,60 @@
+name: CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  test:
+    name: Test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - run: npm ci
+
+      - name: TypeScript check
+        run: npx tsc --noEmit
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Tests
+        run: npm test
+
+  deploy:
+    name: Deploy Production
+    needs: test
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy to server
+        uses: appleboy/ssh-action@v1
+        with:
+          host: 72.56.99.107
+          username: arsen
+          key: ${{ secrets.SSH_KEY }}
+          port: 47822
+          script: |
+            cd /opt/tg-max-transfer
+            sudo git pull
+            sudo npm ci
+            sudo npm run build
+            sudo systemctl restart migrator
+            sleep 3
+            curl -sf http://localhost:3020/health || (echo "Health check failed!" && exit 1)
+
+      - name: Notify on failure
+        if: failure()
+        run: |
+          curl -s -X POST "https://api.telegram.org/bot${{ secrets.TG_NOTIFY_TOKEN }}/sendMessage" \
+            -d chat_id=${{ secrets.TG_NOTIFY_CHAT }} \
+            -d text="Deploy FAILED: TG-MAX-POST-Transfer (${{ github.sha }})"

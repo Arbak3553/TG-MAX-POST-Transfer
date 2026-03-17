@@ -1,0 +1,22 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      telegram:
+        patterns:
+          - "grammy*"
+          - "@grammyjs/*"
+      monitoring:
+        patterns:
+          - "@sentry/*"
+          - "pino*"
+      dev-tools:
+        patterns:
+          - "typescript"
+          - "tsx"
+          - "eslint*"
+          - "vitest"
+          - "@types/*"

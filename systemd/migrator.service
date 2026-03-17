@@ -1,0 +1,27 @@
+[Unit]
+Description=TG Max Post Transfer Bot
+After=network.target postgresql.service
+Wants=postgresql.service
+
+[Service]
+Type=simple
+User=arsen
+WorkingDirectory=/opt/tg-max-transfer
+ExecStart=/usr/bin/node dist/index.js
+Restart=on-failure
+RestartSec=10
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=migrator
+
+# Environment
+EnvironmentFile=/opt/tg-max-transfer/.env
+
+# Security
+PrivateTmp=true
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/opt/tg-max-transfer
+
+[Install]
+WantedBy=multi-user.target
